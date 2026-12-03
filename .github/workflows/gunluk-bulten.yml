@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -36,6 +36,13 @@ jobs:
         with:
           path: "."
 
+  deploy:
+    needs: send-digest
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: GitHub Pages'e yayınla
         id: deployment
         uses: actions/deploy-pages@v4
