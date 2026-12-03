@@ -16,6 +16,7 @@ RSS_SOURCES = [
     ("Vergi / MuhasebeTR", "https://www.muhasebetr.com/rss/", "gib", 4),
     ("Muhasebe & SGK / MuhasebeNews", "https://www.muhasebenews.com/feed/", "sgk", 5),
     ("Vergi & Mevzuat / VergiNet", "https://www.verginet.net/rss.aspx", "gib", 4),
+    ("SMMM Bilgi Formu", "https://www.smmmbilgiformu.com/feed/", "sgk", 3),
 ]
 
 
@@ -120,7 +121,12 @@ def parse_apify_social():
         from apify_client import ApifyClient
         client = ApifyClient(APIFY_TOKEN)
         run = client.actor("apify/instagram-scraper").call(run_input={
-            "directUrls": ["https://www.instagram.com/malimusavirturkiye/", "https://www.instagram.com/muhasebeciyesoralim/"],
+            "directUrls": [
+                "https://www.instagram.com/malimusavirturkiye/",
+                "https://www.instagram.com/muhasebeciyesoralim/",
+                "https://www.instagram.com/muhasebebilenlertoplulugu/",
+                "https://www.instagram.com/smmmbilgiformu/",
+            ],
             "resultsType": "posts", "resultsLimit": 2
         })
         for p in client.dataset(run.default_dataset_id).iterate_items():
@@ -134,7 +140,30 @@ def parse_apify_social():
                     "url": p.get("url") or "https://www.instagram.com", "source": "instagram.com"
                 })
     except Exception as e:
-        print(f"[Apify Hata]: {e}")
+        print(f"[Apify IG Hata]: {e}")
+
+    try:
+        from apify_client import ApifyClient
+        client = ApifyClient(APIFY_TOKEN)
+        fb_run = client.actor("apify/facebook-groups-scraper").call(run_input={
+            "startUrls": [
+                {"url": "https://www.facebook.com/groups/324115140959540/"},
+                {"url": "https://www.facebook.com/groups/56658332967/"},
+            ],
+            "resultsLimit": 3
+        })
+        for p in client.dataset(fb_run.default_dataset_id).iterate_items():
+            txt = (p.get("text") or "").strip()
+            if txt:
+                items.append({
+                    "cat": "Sosyal Medya / FB", "cls": "soc",
+                    "title": txt.splitlines()[0][:95],
+                    "summary": (txt[:220] + "...") if len(txt) > 220 else txt,
+                    "impact": "Facebook muhasebe grubundaki güncel soru ve tartışma.",
+                    "url": p.get("url") or "https://www.facebook.com/groups/324115140959540/", "source": "facebook.com"
+                })
+    except Exception as e:
+        print(f"[Apify FB Hata]: {e}")
     return items
 
 
