@@ -123,7 +123,7 @@ def parse_apify_social():
             "directUrls": ["https://www.instagram.com/malimusavirturkiye/", "https://www.instagram.com/muhasebeciyesoralim/"],
             "resultsType": "posts", "resultsLimit": 2
         })
-        for p in client.dataset(run["defaultDatasetId"]).iterate_items():
+        for p in client.dataset(run.default_dataset_id).iterate_items():
             cap = (p.get("caption") or "").strip()
             if cap:
                 items.append({
