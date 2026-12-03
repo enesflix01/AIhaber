@@ -86,7 +86,12 @@ def parse_resmi_gazete(limit=4):
     try:
         page = fetch("https://www.resmigazete.gov.tr/")
         matches = re.findall(r'<a[^>]+href="([^"]+)"[^>]*>([^<]{18,180})</a>', page)
-        keywords = ("vergi", "sgk", "sosyal güvenlik", "tebliğ", "karar", "yönetmelik", "ticaret", "hazine", "maliye", "gümrük", "çalışma")
+        keywords = (
+            "vergi", "sgk", "sosyal güvenlik", "hazine ve maliye", "gelir idaresi",
+            "muhasebe", "denetim", "beyanname", "kdv", "kurumlar", "gelir vergisi",
+            "damga", "harç", "e-defter", "e-fatura", "asgari ücret", "teşvik",
+            "tahsilat", "tecil", "türmob", "kgk", "iş kanunu", "kıdem", "prim"
+        )
         seen = set()
         for href, text in matches:
             clean = clean_text(text)
