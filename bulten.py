@@ -122,7 +122,7 @@ def parse_apify_social():
         run = client.actor("apify/instagram-scraper").call(run_input={
             "directUrls": ["https://www.instagram.com/malimusavirturkiye/", "https://www.instagram.com/muhasebeciyesoralim/"],
             "resultsType": "posts", "resultsLimit": 2
-        }, timeout_secs=60)
+        })
         for p in client.dataset(run["defaultDatasetId"]).iterate_items():
             cap = (p.get("caption") or "").strip()
             if cap:
