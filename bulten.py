@@ -294,6 +294,7 @@ def enrich_with_free_llm(cards):
     }).encode("utf-8")
 
     try:
+        print(f"[LLM] İstek gönderiliyor: {endpoint} ({model_name})")
         req = urllib.request.Request(
             endpoint,
             data=payload,
@@ -326,6 +327,9 @@ def enrich_with_free_llm(cards):
                             cards[idx]["segments"] = [str(s) for s in obj["segments"][:3]]
                         enriched += 1
                 print(f"[LLM] {model_name} ile {enriched} haber zenginleştirildi.")
+    except urllib.error.HTTPError as he:
+        err_body = he.read().decode("utf-8", errors="ignore")[:250]
+        print(f"[LLM Uyarı - HTTP {he.code}]: {err_body}")
     except Exception as e:
         print(f"[LLM Uyarı - Kural tabanlı devam ediliyor]: {e}")
 
