@@ -262,6 +262,17 @@ def enrich_with_free_llm(cards):
         endpoint = "https://api.groq.com/openai/v1/chat/completions"
         token = GROQ_API_KEY
         model_name = "llama-3.1-8b-instant"
+        try:
+            m_req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/models",
+                headers={"Authorization": f"Bearer {token}", "User-Agent": "MaliGundemBot/1.0"}
+            )
+            m_data = json.loads(urllib.request.urlopen(m_req, timeout=10).read().decode("utf-8"))
+            avail = [m["id"] for m in m_data.get("data", []) if not any(x in m["id"].lower() for x in ("whisper", "guard", "tts", "embed"))]
+            if avail:
+                model_name = avail[0]
+        except Exception:
+            pass
     elif GITHUB_TOKEN:
         endpoint = "https://models.github.ai/inference/chat/completions"
         token = GITHUB_TOKEN
