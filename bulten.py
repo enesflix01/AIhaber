@@ -305,8 +305,10 @@ def enrich_with_free_llm(cards):
             method="POST"
         )
         with urllib.request.urlopen(req, timeout=35) as resp:
-            res_json = json.loads(resp.read().decode("utf-8"))
-            content = res_json["choices"][0]["message"]["content"]
+            raw_body = resp.read().decode("utf-8").strip()
+            res_json = json.loads(raw_body)
+            content = (res_json["choices"][0]["message"]["content"] or "").strip()
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.I).strip()
             parsed = json.loads(content)
             items = parsed.get("items") if isinstance(parsed, dict) else parsed
             if isinstance(items, list):
