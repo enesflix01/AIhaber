@@ -2,13 +2,15 @@ name: Günlük Mali Müşavir Bülteni
 
 on:
   schedule:
-    - cron: "0 6 * * *"
+    # GitHub cron yoğunluk gecikmesini telafi etmek için 05:35 UTC (~08:35-09:00 TR)
+    - cron: "35 5 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  models: read
 
 jobs:
   send-digest:
@@ -28,6 +30,8 @@ jobs:
       - name: Bülteni hazırla ve gönder
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           NTFY_TOPIC: mali-bulten-cbeaj6fypm
         run: python bulten.py
 
