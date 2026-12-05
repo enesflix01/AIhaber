@@ -261,7 +261,7 @@ def enrich_with_free_llm(cards):
     if GROQ_API_KEY:
         endpoint = "https://api.groq.com/openai/v1/chat/completions"
         token = GROQ_API_KEY
-        model_name = "llama-3.3-70b-versatile"
+        model_name = "llama-3.1-8b-instant"
     elif GITHUB_TOKEN:
         endpoint = "https://models.github.ai/inference/chat/completions"
         token = GITHUB_TOKEN
